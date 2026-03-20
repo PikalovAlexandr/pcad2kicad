@@ -1,0 +1,13 @@
+(kicad_sch (version 20231120) (generator pcad2kicad)
+  (uuid "5ea950c5-162f-521a-8726-a30c9a110fee")
+  (paper "A4")
+  (title_block (title "Hierarchy Demo"))
+  (lib_symbols
+  )
+  (sheet (at 35.56 20.32) (size 12.7 7.62) (stroke (width 0.1524) (type default)) (fill (color 0 0 0 0)) (uuid "a8661409-da26-5801-a2f5-b3ece9e10c8f")
+    (property "Sheetname" "PowerStage" (id 0) (at 35.56 19.05 0) (effects (font (size 1.27 1.27))))
+    (property "Sheetfile" "power_stage.kicad_sch" (id 1) (at 35.56 29.21 0) (effects (font (size 1.27 1.27))))
+    (pin "VIN" input (at 35.56 22.86 0) (effects (font (size 1.27 1.27))))
+  )
+  (hierarchical_label "VIN" (at 30.48 22.86 0) (shape input) (effects (font (size 1.27 1.27))) (uuid "62e0c30a-cc9a-548d-8177-2dbe1e1ef20f"))
+)

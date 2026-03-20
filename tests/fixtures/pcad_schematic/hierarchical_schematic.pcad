@@ -1,0 +1,20 @@
+(pcad_schematic
+  (units "mil")
+  (title "Hierarchy Demo")
+  (sheet
+    (name "PowerStage")
+    (file "power_stage.kicad_sch")
+    (at 1400 800)
+    (width 500)
+    (height 300)
+    (pin
+      (name "VIN")
+      (at 1400 900)
+      (side left)
+      (type input)))
+  (label
+    (text "VIN")
+    (at 1200 900)
+    (rotation 0)
+    (kind hierarchical)
+    (shape input)))

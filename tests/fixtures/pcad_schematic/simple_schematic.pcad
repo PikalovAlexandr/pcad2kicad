@@ -1,0 +1,26 @@
+(pcad_schematic
+  (units "mil")
+  (title "Simple Demo")
+  (symbol_instance
+    (lib_symbol "DemoAmp")
+    (reference "U1")
+    (value "DemoAmp")
+    (at 1000 1000)
+    (rotation 0)
+    (unit 1)
+    (property "Footprint" "Package_DIP:DIP-8_W7.62mm"))
+  (wire
+    (pts
+      (xy 800 1000)
+      (xy 900 1000)))
+  (wire
+    (pts
+      (xy 1100 1000)
+      (xy 1200 1000)))
+  (junction
+    (at 800 1000))
+  (label
+    (text "IN")
+    (at 760 1000)
+    (rotation 0)
+    (kind local)))

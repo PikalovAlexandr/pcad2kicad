@@ -1,0 +1,31 @@
+(pcad_library
+  (units "mil")
+  (symbol
+    (name "DemoAmp")
+    (reference "U")
+    (value "DemoAmp")
+    (description "Simple amplifier demo symbol")
+    (property "Footprint" "Package_DIP:DIP-8_W7.62mm")
+    (property "Keywords" "demo amplifier")
+    (rect
+      (start -100 100)
+      (end 100 -100)
+      (stroke_width 10))
+    (text
+      (value "AMP")
+      (at 0 0)
+      (rotation 0))
+    (pin
+      (number "1")
+      (name "IN")
+      (at -200 0)
+      (rotation 0)
+      (length 100)
+      (type input))
+    (pin
+      (number "2")
+      (name "OUT")
+      (at 200 0)
+      (rotation 180)
+      (length 100)
+      (type output))))
