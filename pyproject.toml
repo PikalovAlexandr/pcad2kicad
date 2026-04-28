@@ -10,11 +10,12 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-  { name = "Cursor Agent" }
+  { name = "Alexandr_Pikalov" }
 ]
 
 [project.scripts]
 pcad2kicad-py = "pcad2kicad.cli:main"
+pcad2kicad-gui = "pcad2kicad.gui:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

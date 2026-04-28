@@ -25,7 +25,15 @@ from pcad2kicad.pcad.model import (
     PCADSymbol,
     PCADSymbolInstance,
 )
-from pcad2kicad.pcad.reader import _extract_actual_mm_values, parse_sexpr
+from pcad2kicad.pcad.reader import (
+    ParseError,
+    _extract_actual_mm_values,
+    _find_roots,
+    _validate_pcad_ascii_shape,
+    parse_all_sexpr,
+    parse_sexpr,
+    read_pcad_file_text,
+)
 from pcad2kicad.service import _multi_sheet_result, convert_library, convert_library_file, convert_schematic, convert_schematic_file
 
 
@@ -254,6 +262,66 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(len(symbols[0].polygons), 1)
         self.assertEqual(symbols[0].polygons[0].points[0], Point(1.0, 2.0))
         self.assertEqual(symbols[0].polygons[0].points[2], Point(5.0, 6.0))
+
+    def test_preview_sheet_file_names(self) -> None:
+        from pcad2kicad.service import preview_sheet_file_names
+
+        names = preview_sheet_file_names("Проект.kicad_sch", ["CPU_WiFi", "ETH/SW"])
+        self.assertEqual(
+            names,
+            ["Проект__sheet_1_CPU_WiFi.kicad_sch", "Проект__sheet_2_ETH_SW.kicad_sch"],
+        )
+
+    def test_pcad_utf8_bom_reads_and_parses(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".sch", delete=False) as f:
+            f.write("\ufeff(pcad_schematic (units \"mil\") (title \"t\"))\n".encode("utf-8"))
+            path = f.name
+        try:
+            text = read_pcad_file_text(path)
+            self.assertTrue(text.lstrip().startswith("("))
+            _validate_pcad_ascii_shape(text)
+            roots = parse_all_sexpr(text)
+            self.assertEqual(len(roots), 1)
+        finally:
+            Path(path).unlink()
+
+    def test_pcad_rejects_non_sexp_start(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".sch", delete=False) as f:
+            f.write(b"not an s-expression")
+            path = f.name
+        try:
+            with self.assertRaises(ParseError) as ctx:
+                _find_roots(path)
+            self.assertIn("ASCII", str(ctx.exception))
+        finally:
+            Path(path).unlink()
+
+    def test_pcad_rejects_binary_like_high_nulls(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".sch", delete=False) as f:
+            f.write(b"\x00" * 200 + b"\xff")
+            path = f.name
+        try:
+            with self.assertRaises(ParseError) as ctx:
+                _find_roots(path)
+            msg = str(ctx.exception).lower()
+            self.assertTrue(
+                "бинарн" in msg or "не похож" in msg or "unexpected" in msg,
+                msg,
+            )
+        finally:
+            Path(path).unlink()
+
+    def test_accel_ascii_header_before_sexp(self) -> None:
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".sch", delete=False) as f:
+            f.write(
+                'ACCEL_ASCII "C:\\\\test.sch"\r\n\r\n(pcad_schematic (units "mil") (title "t"))\n'.encode("utf-8")
+            )
+            path = f.name
+        try:
+            roots = _find_roots(path)
+            self.assertEqual(len(roots), 1)
+        finally:
+            Path(path).unlink()
 
     def test_symbol_library_matches_golden(self) -> None:
         fixture = ROOT / "tests/fixtures/pcad_symbol/simple_symbol.pcad"

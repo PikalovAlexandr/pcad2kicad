@@ -112,8 +112,7 @@ def parse_all_sexpr(text: str) -> list[list[object]]:
     return [node for node in stack[0] if isinstance(node, list)]
 
 
-def _read_text(path: str | Path) -> str:
-    raw = Path(path).read_bytes()
+def _decode_bytes_with_fallback(raw: bytes) -> str:
     for encoding in ("utf-8", "cp1251", "latin-1"):
         try:
             return raw.decode(encoding)
@@ -122,8 +121,62 @@ def _read_text(path: str | Path) -> str:
     return raw.decode("latin-1", errors="replace")
 
 
+def _try_decode_utf16_no_bom(raw: bytes) -> str | None:
+    """Decode UTF-16 without BOM; tolerate odd-length buffers (drop last byte)."""
+    for decoder in ("utf-16-le", "utf-16-be"):
+        for candidate in (raw, raw[:-1] if len(raw) % 2 == 1 else raw):
+            if len(candidate) < 2:
+                continue
+            try:
+                return candidate.decode(decoder)
+            except UnicodeDecodeError:
+                continue
+    return None
+
+
+def read_pcad_file_text(path: str | Path) -> str:
+    """Read a PCAD file as text: BOM (UTF-8/UTF-16), optional UTF-16 without BOM, then legacy encodings."""
+    raw = Path(path).read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw[3:].decode("utf-8")
+    if raw.startswith(b"\xff\xfe"):
+        return raw.decode("utf-16-le")
+    if raw.startswith(b"\xfe\xff"):
+        return raw.decode("utf-16-be")
+
+    sample = raw[: min(4096, len(raw))]
+    if sample and (sample.count(0) / len(sample)) > 0.15:
+        decoded = _try_decode_utf16_no_bom(raw)
+        if decoded is not None:
+            return decoded
+        raise ParseError(
+            "Файл похож на бинарный (много нулевых байт). "
+            "Конвертер принимает только P-CAD ASCII. Сохраните схему в ASCII в P-CAD и повторите."
+        )
+
+    return _decode_bytes_with_fallback(raw)
+
+
+def _validate_pcad_ascii_shape(text: str) -> None:
+    stripped = text.lstrip("\ufeff \t\r\n")
+    if not stripped:
+        raise ParseError("Пустой файл.")
+    if stripped[0] == "(":
+        return
+    # ACCEL_ASCII export: first line is "ACCEL_ASCII \"path\"", then S-expressions (see real .sch files).
+    probe = stripped[:16384]
+    if "(" in probe:
+        return
+    raise ParseError(
+        "Файл не похож на P-CAD ASCII (нет S-expression с «(» в начале данных). "
+        "Сохраните схему в формате ASCII в P-CAD (или экспорт с суффиксом ASCII в имени файла) и повторите конвертацию."
+    )
+
+
 def _find_roots(path: str | Path) -> list[list[object]]:
-    return parse_all_sexpr(_read_text(path))
+    text = read_pcad_file_text(path)
+    _validate_pcad_ascii_shape(text)
+    return parse_all_sexpr(text)
 
 
 def _clean(text: object) -> str:

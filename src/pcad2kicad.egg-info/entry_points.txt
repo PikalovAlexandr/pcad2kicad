@@ -1,0 +1,3 @@
+[console_scripts]
+pcad2kicad-gui = pcad2kicad.gui:main
+pcad2kicad-py = pcad2kicad.cli:main

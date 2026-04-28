@@ -31,6 +31,15 @@ def _sheet_file_name(base_name: str, index: int, title: str) -> str:
     return f"{stem}__sheet_{index + 1}_{safe_title}.kicad_sch"
 
 
+def preview_sheet_file_names(output_name: str, page_titles: list[str]) -> list[str]:
+    """Basenames of child ``.kicad_sch`` files for multi-sheet export.
+
+    ``output_name`` must match what ``convert_schematic_file`` passes as the output
+    file name (e.g. ``MyDesign.kicad_sch``), same as ``_sheet_file_name`` expects.
+    """
+    return [_sheet_file_name(output_name, index, title) for index, title in enumerate(page_titles)]
+
+
 def _sheet_uuid(*parts: object) -> str:
     return str(uuid.uuid5(UUID_NAMESPACE, "|".join(str(part) for part in parts)))
 

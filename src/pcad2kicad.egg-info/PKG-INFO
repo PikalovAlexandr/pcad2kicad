@@ -1,0 +1,52 @@
+Metadata-Version: 2.4
+Name: pcad2kicad
+Version: 0.1.0
+Summary: Prototype PCAD ASCII to KiCad 9 converter
+Author: Alexandr_Pikalov
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+
+# PCAD to KiCad
+
+Python-based converter for PCAD ASCII schematics to KiCad schematic format.
+
+## Requirements
+
+- Python 3.11+
+
+## Install
+
+```sh
+pip install -e .
+```
+
+## Usage
+
+Convert a schematic:
+
+```sh
+pcad2kicad-py schematic <input.sch> <library.sch> <output.kicad_sch> --library-name <kicad_lib_name>
+```
+
+Write an optional conversion report:
+
+```sh
+pcad2kicad-py schematic <input.sch> <library.sch> <output.kicad_sch> --library-name <kicad_lib_name> --report <report.json>
+```
+
+Convert a symbol library:
+
+```sh
+pcad2kicad-py symbols <input.lib_or_sch> <output.kicad_sym>
+```
+
+## GUI (Tkinter)
+
+After `pip install -e .`, run the graphical converter (pick PCAD `.sch`, output folder, base filename; multi-sheet names are previewed):
+
+```sh
+pcad2kicad-gui
+```
+
+On Linux, install Tk bindings if needed (e.g. Debian/Ubuntu: `sudo apt install python3-tk`).
